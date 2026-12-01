@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+/* Dark mode bật bằng class "dark" trên <html> (next-themes). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+    --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+    /* Màu chủ đạo #0EC0C3 = brand-500 */
+    --color-brand-50: #ecfefe;
+    --color-brand-100: #cefbfb;
+    --color-brand-200: #a2f5f6;
+    --color-brand-300: #63ebee;
+    --color-brand-400: #22d6da;
+    --color-brand-500: #0ec0c3;
+    --color-brand-600: #0b9a9e;
+    --color-brand-700: #0f7b7f;
+    --color-brand-800: #136367;
+    --color-brand-900: #155256;
+    --color-brand-950: #063639;
+
+    /* Aceternity UI */
+    --shadow-input: 0px 2px 3px -1px rgba(0, 0, 0, 0.1), 0px 1px 0px 0px rgba(25, 28, 33, 0.02), 0px 0px 0px 1px rgba(25, 28, 33, 0.08);
+    --animate-scroll: scroll var(--animation-duration, 40s) var(--animation-direction, forwards) linear infinite;
+    @keyframes scroll {
+        to {
+            transform: translate(calc(-50% - 0.5rem));
+        }
+    }
+    /* Nét đứt chạy dọc tuyến đường trên bản đồ khu vực phục vụ */
+    --animate-map-dash: map-dash 1.2s linear infinite;
+    @keyframes map-dash {
+        to {
+            stroke-dashoffset: -16;
+        }
+    }
+    /* Hiện chữ cạnh nút gọi: trễ 1s, hiện ~7s, rồi ẩn hẳn */
+    --animate-contact-hint: contact-hint 8.5s ease 1s both;
+    @keyframes contact-hint {
+        0% {
+            opacity: 0;
+            translate: 0.75rem -50%;
+        }
+        5%,
+        88% {
+            opacity: 1;
+            translate: 0 -50%;
+        }
+        100% {
+            opacity: 0;
+            translate: 0.75rem -50%;
+            visibility: hidden;
+        }
+    }
+}
+
+html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+details summary::-webkit-details-marker {
+    display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .animate-scroll,
+    .animate-map-dash {
+        animation: none;
+    }
+}

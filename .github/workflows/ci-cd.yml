@@ -1,0 +1,89 @@
+# CI/CD: kiểm tra mọi PR + push; deploy Vercel (PR → Preview, main → Production).
+# Cần 3 secret: VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID (xem docs/huong-dan-trien-khai.md, mục CI/CD).
+# Chưa đặt secret thì bước deploy tự bỏ qua, chỉ chạy kiểm tra.
+name: CI/CD
+
+on:
+    pull_request:
+    push:
+        branches:
+            - main
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+jobs:
+    check:
+        name: Test & build
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: "22"
+                  cache: npm
+
+            - run: npm ci
+            - run: npm test
+            - run: npm run build
+
+    deploy:
+        name: Deploy Vercel (${{ github.event_name == 'pull_request' && 'preview' || 'production' }})
+        needs: check
+        runs-on: ubuntu-latest
+        # PR từ fork không có secret, nên chỉ deploy khi secret có mặt.
+        if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+        # Không cho 2 lần deploy production chạy chồng nhau; preview của PR mới hủy bản cũ.
+        concurrency:
+            group: deploy-${{ github.event_name == 'pull_request' && github.head_ref || 'production' }}
+            cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+        environment:
+            name: ${{ github.event_name == 'pull_request' && 'preview' || 'production' }}
+            url: ${{ steps.deploy.outputs.url }}
+        env:
+            VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+            VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+            VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+            TARGET: ${{ github.event_name == 'pull_request' && 'preview' || 'production' }}
+        steps:
+            - name: Kiểm tra secret
+              id: secrets
+              run: |
+                  if [ -z "$VERCEL_TOKEN" ] || [ -z "$VERCEL_ORG_ID" ] || [ -z "$VERCEL_PROJECT_ID" ]; then
+                    echo "::warning::Chưa đặt VERCEL_TOKEN / VERCEL_ORG_ID / VERCEL_PROJECT_ID, bỏ qua deploy."
+                    echo "ok=false" >> "$GITHUB_OUTPUT"
+                  else
+                    echo "ok=true" >> "$GITHUB_OUTPUT"
+                  fi
+
+            - uses: actions/checkout@v4
+              if: steps.secrets.outputs.ok == 'true'
+
+            - uses: actions/setup-node@v4
+              if: steps.secrets.outputs.ok == 'true'
+              with:
+                  node-version: "22"
+                  cache: npm
+
+            - name: Cài Vercel CLI
+              if: steps.secrets.outputs.ok == 'true'
+              run: npm i -g vercel@latest
+
+            # Lấy biến môi trường (ZALO_BOT_TOKEN, SHEETS_WEBHOOK_URL...) đã đặt trên Vercel về để build.
+            - name: Lấy cấu hình Vercel
+              if: steps.secrets.outputs.ok == 'true'
+              run: vercel pull --yes --environment="$TARGET" --token="$VERCEL_TOKEN"
+
+            - name: Build
+              if: steps.secrets.outputs.ok == 'true'
+              run: vercel build $([ "$TARGET" = production ] && echo --prod) --token="$VERCEL_TOKEN"
+
+            - name: Deploy
+              id: deploy
+              if: steps.secrets.outputs.ok == 'true'
+              run: |
+                  url=$(vercel deploy --prebuilt $([ "$TARGET" = production ] && echo --prod) --token="$VERCEL_TOKEN")
+                  echo "url=$url" >> "$GITHUB_OUTPUT"
+                  echo "### Đã deploy ($TARGET): $url" >> "$GITHUB_STEP_SUMMARY"

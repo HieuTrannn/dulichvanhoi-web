@@ -1,0 +1,36 @@
+import { NextResponse } from "next/server";
+import { buildLead, formatLeadMessage } from "./lead";
+
+// Zalo Bot Platform (bot.zaloplatforms.com): API kiểu Telegram, token đặt trong URL.
+const ZALO_API = "https://bot-api.zaloplatforms.com";
+
+export async function POST(req: Request) {
+    const body = await req.json().catch(() => null);
+    const lead = buildLead(body);
+    if (lead === "spam") return NextResponse.json({ ok: true }); // giả vờ thành công với bot
+    if (!lead) return NextResponse.json({ ok: false, error: "Thông tin chưa hợp lệ" }, { status: 400 });
+
+    const { ZALO_BOT_TOKEN, ZALO_CHAT_ID, SHEETS_WEBHOOK_URL } = process.env;
+    const tasks: Promise<Response>[] = [];
+    if (ZALO_BOT_TOKEN && ZALO_CHAT_ID)
+        tasks.push(
+            fetch(`${ZALO_API}/bot${ZALO_BOT_TOKEN}/sendMessage`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ chat_id: ZALO_CHAT_ID, text: formatLeadMessage(lead) }),
+            }),
+        );
+    if (SHEETS_WEBHOOK_URL)
+        tasks.push(fetch(SHEETS_WEBHOOK_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(lead) }));
+
+    if (!tasks.length) {
+        console.error("[lien-he] Chưa cấu hình ZALO_BOT_TOKEN/ZALO_CHAT_ID hoặc SHEETS_WEBHOOK_URL", lead);
+        return NextResponse.json({ ok: false }, { status: 500 });
+    }
+
+    const results = await Promise.allSettled(tasks.map((t) => t.then((r) => (r.ok ? r : Promise.reject(new Error(`HTTP ${r.status}`))))));
+    results.forEach((r) => r.status === "rejected" && console.error("[lien-he] gửi lỗi:", r.reason, lead));
+    // Chỉ cần 1 kênh nhận được là không mất khách.
+    const delivered = results.some((r) => r.status === "fulfilled");
+    return NextResponse.json({ ok: delivered }, { status: delivered ? 200 : 502 });
+}
