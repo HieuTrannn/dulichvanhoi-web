@@ -103,7 +103,7 @@ export const cars: Car[] = [
         seats: 16,
         color: "Bạc",
         use: "Nhóm bạn, công tác",
-        image: "/images/xe/transit-16-cho.webp",
+        image: "/images/xe/transit-16-cho-the.webp",
         specs: ["Khoang rộng, cốp chứa nhiều hành lý", "Điều hòa mát toàn xe", "Phù hợp đoàn du lịch, hành hương"],
         intro: [
             "Ford Transit 16 chỗ thuộc thế hệ hoàn toàn mới (ra mắt tại Việt Nam từ tháng 7/2024), bản Premium với lưới tản nhiệt lớn, đèn LED và mui cao. Khoang xe rộng rãi, ghế êm, cửa gió điều hòa riêng từng chỗ ngồi.",
@@ -129,7 +129,19 @@ export const cars: Car[] = [
             "Kiểm soát hành trình thích ứng (ACC)",
             "Túi sơ cứu",
         ],
-        gallery: [],
+        gallery: [
+            { src: "/images/xe/transit-16-cho/1-dau-xe.webp", alt: "Ford Transit 16 chỗ màu bạc nhìn từ phía trước", width: 960, height: 720 },
+            {
+                src: "/images/xe/transit-16-cho/2-duong-rung.webp",
+                alt: "Ford Transit 16 chỗ trên đường rừng, gầm cao đi đường xấu tốt",
+                width: 960,
+                height: 720,
+            },
+            { src: "/images/xe/transit-16-cho/3-duoi-xe.webp", alt: "Đuôi xe Ford Transit 16 chỗ VIP của Văn Hồi", width: 960, height: 880 },
+            { src: "/images/xe/transit-16-cho/4-nha-tho.webp", alt: "Xe 16 chỗ đưa đoàn hành hương tới nhà thờ", width: 960, height: 1080 },
+            { src: "/images/xe/transit-16-cho/5-don-khach.webp", alt: "Xe 16 chỗ đón khách tận nhà", width: 960, height: 1100 },
+            { src: "/images/xe/transit-16-cho/6-ghe-vip.webp", alt: "Nội thất: ghế VIP bọc da, nước uống chuẩn bị sẵn dưới ghế", width: 870, height: 1161 },
+        ],
     },
     {
         slug: "fortuner-7-cho",
@@ -161,7 +173,11 @@ export const cars: Car[] = [
             "Hàng ghế 2 gập 60:40, linh hoạt chỗ để đồ",
             "Túi khí, phanh ABS",
         ],
-        gallery: [],
+        gallery: [
+            { src: "/images/xe/fortuner-7-cho/1-than-xe.webp", alt: "Toyota Fortuner 7 chỗ màu bạc nhìn ngang thân xe", width: 960, height: 721 },
+            { src: "/images/xe/fortuner-7-cho/2-duoi-xe.webp", alt: "Đuôi xe Toyota Fortuner 7 chỗ của Văn Hồi", width: 960, height: 721 },
+            { src: "/images/xe/fortuner-7-cho/3-nha-xe.webp", alt: "Nhà xe Văn Hồi: Fortuner 7 chỗ và 2 xe Transit VIP", width: 960, height: 1280 },
+        ],
     },
 ];
 

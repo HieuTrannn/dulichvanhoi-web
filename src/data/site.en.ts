@@ -74,6 +74,14 @@ export const carsEn: Record<string, Pick<Car, "name" | "color" | "use" | "specs"
             { label: "Color", value: "Silver" },
         ],
         amenities: transitAmenitiesEn,
+        galleryAlt: [
+            "Silver Ford Transit 16-seater, front view",
+            "Ford Transit 16-seater on a forest road — high clearance for rough roads",
+            "Rear of the Van Hoi VIP Ford Transit 16-seater",
+            "The 16-seater taking a pilgrimage group to a church",
+            "Door-to-door pick-up with the 16-seater",
+            "Interior: VIP leather seats with bottled water ready under the seat",
+        ],
     },
     "fortuner-7-cho": {
         name: "Toyota Fortuner 7-seater",
@@ -99,6 +107,11 @@ export const carsEn: Record<string, Pick<Car, "name" | "color" | "use" | "specs"
             "Power windows",
             "60:40 folding second row",
             "Airbags, ABS brakes",
+        ],
+        galleryAlt: [
+            "Silver Toyota Fortuner 7-seater, side view",
+            "Rear of the Van Hoi Toyota Fortuner 7-seater",
+            "Van Hoi garage: the Fortuner 7-seater and two VIP Transit vans",
         ],
     },
 };

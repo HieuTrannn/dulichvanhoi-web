@@ -134,6 +134,31 @@ export default async function HomePage() {
                 </div>
             </section>
 
+            {/* Form liên hệ: đặt ngay dưới Đội xe để khách (nhất là người lớn tuổi) không phải cuộn xa */}
+            <section id="dat-xe" className="bg-gradient-to-br from-brand-900 to-brand-950 py-12 md:py-24">
+                <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 md:px-8 lg:grid-cols-5">
+                    <div className="lg:col-span-2">
+                        <p className="text-sm font-semibold tracking-[0.2em] text-brand-300 uppercase">{s.contact.eyebrow}</p>
+                        <h2 className="mt-3 text-[1.75rem] leading-tight font-bold text-white md:text-[2.5rem]">{s.contact.title}</h2>
+                        <p className="mt-3 text-lg text-white/80">{s.contact.text}</p>
+                        <ol className="mt-6 space-y-4">
+                            {s.contact.steps.map((step, i) => (
+                                <li key={step} className="flex items-center gap-3 font-medium text-white">
+                                    <span className="flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-bold text-brand-300 ring-2 ring-brand-400">
+                                        {i + 1}
+                                    </span>
+                                    {step}
+                                </li>
+                            ))}
+                        </ol>
+                        <QuickContact className="mt-8" />
+                    </div>
+                    <div className="rounded-3xl bg-white p-5 shadow-2xl md:p-8 lg:col-span-3 dark:bg-neutral-950">
+                        <BookingForm t={t.form} cars={formCars} lang={lang} />
+                    </div>
+                </div>
+            </section>
+
             {/* Giới thiệu dịch vụ */}
             <section id="dich-vu" className="bg-neutral-50 py-12 md:py-24 dark:bg-neutral-900/40">
                 <div className="mx-auto max-w-7xl px-4 md:px-8">
@@ -198,31 +223,6 @@ export default async function HomePage() {
 
             {/* Địa chỉ Google Maps + nút đánh giá */}
             <LocationMap />
-
-            {/* Form liên hệ */}
-            <section id="dat-xe" className="bg-gradient-to-br from-brand-900 to-brand-950 py-12 md:py-24">
-                <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 md:px-8 lg:grid-cols-5">
-                    <div className="lg:col-span-2">
-                        <p className="text-sm font-semibold tracking-[0.2em] text-brand-300 uppercase">{s.contact.eyebrow}</p>
-                        <h2 className="mt-3 text-[1.75rem] leading-tight font-bold text-white md:text-[2.5rem]">{s.contact.title}</h2>
-                        <p className="mt-3 text-lg text-white/80">{s.contact.text}</p>
-                        <ol className="mt-6 space-y-4">
-                            {s.contact.steps.map((step, i) => (
-                                <li key={step} className="flex items-center gap-3 font-medium text-white">
-                                    <span className="flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-bold text-brand-300 ring-2 ring-brand-400">
-                                        {i + 1}
-                                    </span>
-                                    {step}
-                                </li>
-                            ))}
-                        </ol>
-                        <QuickContact className="mt-8" />
-                    </div>
-                    <div className="rounded-3xl bg-white p-5 shadow-2xl md:p-8 lg:col-span-3 dark:bg-neutral-950">
-                        <BookingForm t={t.form} cars={formCars} lang={lang} />
-                    </div>
-                </div>
-            </section>
         </>
     );
 }

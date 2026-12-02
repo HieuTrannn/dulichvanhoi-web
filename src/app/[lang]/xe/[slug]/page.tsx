@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BookingCta } from "@/components/site/booking-cta";
+import { CarGallery } from "@/components/site/car-gallery";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cars as allCars } from "@/data/site";
 import { fmt } from "@/i18n/config";
@@ -177,28 +178,7 @@ export default async function CarPage({ params }: Props) {
                 <section>
                     <h2 className="text-2xl font-bold text-neutral-900 dark:text-white">{d.gallery}</h2>
                     {c.gallery.length ? (
-                        // Lưới so le (CSS columns): ảnh ngang và ảnh dọc giữ nguyên tỉ lệ, không bị cắt.
-                        <ul className="mt-5 columns-2 gap-3 md:columns-3">
-                            {c.gallery.map((g) => (
-                                <li key={g.src} className="mb-3 break-inside-avoid">
-                                    <a
-                                        href={g.src}
-                                        target="_blank"
-                                        rel="noopener"
-                                        className="group block overflow-hidden rounded-xl bg-neutral-100 dark:bg-neutral-900"
-                                    >
-                                        <Image
-                                            src={g.src}
-                                            alt={g.alt}
-                                            width={g.width}
-                                            height={g.height}
-                                            sizes="(min-width: 768px) 320px, 50vw"
-                                            className="h-auto w-full transition duration-300 group-hover:scale-[1.03]"
-                                        />
-                                    </a>
-                                </li>
-                            ))}
-                        </ul>
+                        <CarGallery images={c.gallery} t={d} />
                     ) : (
                         <p className="mt-3 rounded-xl border border-dashed border-neutral-300 p-5 text-neutral-600 dark:border-neutral-700 dark:text-neutral-400">
                             {d.galleryEmpty}
