@@ -2,7 +2,7 @@
 
 import { type FormEvent, type ReactNode, useState } from "react";
 import { IconCircleCheck, IconLoader2 } from "@tabler/icons-react";
-import { Input, Label, Select, Textarea } from "@/components/ui/input";
+import { DateInput, Input, Label, Select, Textarea } from "@/components/ui/input";
 import { cars } from "@/data/site";
 import { cn } from "@/lib/utils";
 
@@ -105,11 +105,11 @@ export const BookingForm = () => {
             </fieldset>
 
             <Field id="startDate" label="Ngày đi" required>
-                <Input id="startDate" name="startDate" type="date" required />
+                <DateInput id="startDate" name="startDate" required />
             </Field>
             {tripType === "nhieu-ngay" ? (
                 <Field id="endDate" label="Ngày về" required>
-                    <Input id="endDate" name="endDate" type="date" required />
+                    <DateInput id="endDate" name="endDate" required />
                 </Field>
             ) : (
                 <div className="hidden sm:block" />

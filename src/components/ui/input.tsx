@@ -39,6 +39,41 @@ export const Input = ({ className, ...props }: React.InputHTMLAttributes<HTMLInp
     </GlowWrap>
 );
 
+/**
+ * Ô chọn ngày luôn hiện DD/MM/YYYY. Trình duyệt tự định dạng ô date theo ngôn ngữ máy (thường MM/DD/YYYY),
+ * nên ẩn chữ gốc và đè chữ đã định dạng lên; vẫn dùng lịch chọn ngày gốc, giá trị gửi đi vẫn là YYYY-MM-DD.
+ */
+export const DateInput = ({ className, onChange, defaultValue, ...props }: Omit<React.InputHTMLAttributes<HTMLInputElement>, "type">) => {
+    const [value, setValue] = React.useState(String(defaultValue ?? ""));
+    return (
+        <GlowWrap>
+            <div className="relative">
+                <input
+                    type="date"
+                    defaultValue={defaultValue}
+                    onChange={(e) => {
+                        setValue(e.target.value);
+                        onChange?.(e);
+                    }}
+                    // Bấm vào đâu trong ô cũng mở lịch, vì phần chữ gốc đã bị ẩn.
+                    onClick={(e) => e.currentTarget.showPicker?.()}
+                    className={cn(fieldClass, "h-11 cursor-pointer text-transparent caret-transparent dark:text-transparent", className)}
+                    {...props}
+                />
+                <span
+                    aria-hidden="true"
+                    className={cn(
+                        "pointer-events-none absolute inset-y-0 left-3 flex items-center text-base",
+                        value ? "text-black dark:text-white" : "text-neutral-400 dark:text-neutral-500",
+                    )}
+                >
+                    {value ? value.split("-").reverse().join("/") : "dd/mm/yyyy"}
+                </span>
+            </div>
+        </GlowWrap>
+    );
+};
+
 export const Textarea = ({ className, ...props }: React.TextareaHTMLAttributes<HTMLTextAreaElement>) => (
     <GlowWrap>
         <textarea className={cn(fieldClass, "min-h-24", className)} {...props} />
