@@ -1,7 +1,7 @@
 import { IconArrowRight, IconBrandFacebookFilled, IconPhone, IconPhoneCall } from "@tabler/icons-react";
 import { site } from "@/data/site";
 import { cn } from "@/lib/utils";
-import { MessengerIcon, ZaloIcon } from "./brand-icons";
+import { ZaloIcon } from "./brand-icons";
 
 const pill = "inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold shadow-sm transition duration-150 hover:-translate-y-0.5";
 
@@ -16,14 +16,6 @@ export const ContactButtons = ({ className }: { className?: string }) => (
         ))}
         <a href={site.zalo} target="_blank" rel="noopener" className={cn(pill, "bg-[#0068FF] text-white")}>
             <ZaloIcon className="size-5" /> Nhắn Zalo
-        </a>
-        <a
-            href={site.messenger}
-            target="_blank"
-            rel="noopener"
-            className={cn(pill, "bg-white text-neutral-800 ring-1 ring-neutral-200 dark:bg-neutral-900 dark:text-neutral-100 dark:ring-neutral-700")}
-        >
-            <MessengerIcon className="size-5" /> Messenger
         </a>
         <a href={site.facebook} target="_blank" rel="noopener" className={cn(pill, "bg-[#1877F2] text-white")}>
             <IconBrandFacebookFilled className="size-5" aria-hidden="true" /> Facebook
@@ -70,7 +62,7 @@ const CallPopup = ({ className }: { className?: string }) => (
 
 const iconBox = "flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-xl";
 
-/** Khung "Cần xe gấp?" trong section đặt xe: Gọi điện mở popup 2 số, Zalo/Messenger mở thẳng. */
+/** Khung "Cần xe gấp?" trong section đặt xe: Gọi điện mở popup 2 số, Zalo/Facebook mở thẳng. */
 export const QuickContact = ({ className }: { className?: string }) => (
     <div className={cn("rounded-3xl bg-white/10 p-5 ring-1 ring-white/20 backdrop-blur md:p-6", className)}>
         <p className="text-xl font-bold text-white">Cần xe gấp?</p>
@@ -96,19 +88,11 @@ export const QuickContact = ({ className }: { className?: string }) => (
                 </a>
             </li>
             <li>
-                <a href={site.messenger} target="_blank" rel="noopener" className={row}>
-                    <span className={iconBox}>
-                        <MessengerIcon className="size-12" />
-                    </span>
-                    <RowText title="Nhắn Messenger" sub="Qua Facebook Du lịch Văn Hồi" />
-                </a>
-            </li>
-            <li>
                 <a href={site.facebook} target="_blank" rel="noopener" className={row}>
                     <span className={cn(iconBox, "bg-[#1877F2] text-white")}>
                         <IconBrandFacebookFilled className="size-7" aria-hidden="true" />
                     </span>
-                    <RowText title="Trang Facebook" sub="Xem hình ảnh xe & đánh giá" />
+                    <RowText title="Facebook" sub="Nhắn tin, xem hình ảnh xe & đánh giá" />
                 </a>
             </li>
         </ul>
@@ -123,8 +107,8 @@ export const FloatingContact = () => (
         <a href={site.zalo} target="_blank" rel="noopener" aria-label="Nhắn Zalo" className={circle}>
             <ZaloIcon className="size-12 md:size-14" />
         </a>
-        <a href={site.messenger} target="_blank" rel="noopener" aria-label="Nhắn Messenger" className={circle}>
-            <MessengerIcon className="size-12 md:size-14" />
+        <a href={site.facebook} target="_blank" rel="noopener" aria-label="Facebook" className={cn(circle, "bg-[#1877F2] text-white")}>
+            <IconBrandFacebookFilled className="size-7 md:size-8" aria-hidden="true" />
         </a>
         <details data-autoclose className="group relative">
             <summary aria-label="Gọi điện" className={cn(circle, "cursor-pointer list-none bg-green-600 text-white")}>

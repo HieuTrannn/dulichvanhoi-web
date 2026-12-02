@@ -86,9 +86,7 @@ export const CarStrip = () => (
                             <IconArmchair className="size-5" aria-hidden="true" />
                         </span>
                         <span className="text-center sm:text-left">
-                            <span className="block text-sm font-bold text-neutral-900 md:text-base dark:text-white">
-                                {c.name.replace(/^(Ford|Toyota) /, "")}
-                            </span>
+                            <span className="block text-sm font-bold text-balance text-neutral-900 md:text-base dark:text-white">{c.name}</span>
                             <span className="block text-xs text-neutral-500 md:text-sm dark:text-neutral-400">{c.use}</span>
                         </span>
                     </Link>

@@ -22,8 +22,8 @@ const serviceIcons = {
     clock: <IconClock24 className="size-6" aria-hidden="true" />,
 };
 
-const heroOutline =
-    "inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3.5 font-semibold whitespace-nowrap text-neutral-800 ring-1 ring-neutral-300 transition hover:bg-white hover:ring-brand-500 active:scale-[0.98] sm:py-3 dark:text-white dark:ring-white/30 dark:hover:bg-white/5";
+const heroBtn =
+    "inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3.5 font-semibold whitespace-nowrap text-white shadow-md transition hover:brightness-110 active:scale-[0.98] sm:py-3";
 
 const SectionTitle = ({ eyebrow, title, text }: { eyebrow: string; title: string; text?: string }) => (
     <div className="mx-auto mb-8 max-w-2xl text-center md:mb-10">
@@ -68,11 +68,21 @@ export default function HomePage() {
                             >
                                 Đặt xe ngay <IconArrowRight className="size-6" aria-hidden="true" />
                             </Link>
-                            <a href={site.zalo} target="_blank" rel="noopener" className={cn(heroOutline, "col-span-2 sm:col-span-1")}>
+                            <a
+                                href={site.zalo}
+                                target="_blank"
+                                rel="noopener"
+                                className={cn(heroBtn, "col-span-2 bg-[#0068FF] shadow-blue-500/30 sm:col-span-1")}
+                            >
                                 <IconMessageCircle className="size-5" aria-hidden="true" /> Nhắn Zalo
                             </a>
                             {site.phones.map((p) => (
-                                <a key={p.tel} href={`tel:${p.tel}`} aria-label={`Gọi ${p.display}`} className={heroOutline}>
+                                <a
+                                    key={p.tel}
+                                    href={`tel:${p.tel}`}
+                                    aria-label={`Gọi ${p.display}`}
+                                    className={cn(heroBtn, "bg-green-600 shadow-green-600/30")}
+                                >
                                     <IconPhone className="size-5" aria-hidden="true" />
                                     {p.display}
                                 </a>

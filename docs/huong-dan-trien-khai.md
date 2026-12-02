@@ -199,7 +199,7 @@ Giữ tab này mở, sang Hostinger làm tiếp.
 ### Bước 4: Kiểm tra sau khi deploy
 
 - [ ] Gửi thử form → nhận được tin Zalo và có dòng mới trong Google Sheet.
-- [ ] Trên điện thoại: bấm nút gọi → hiện 2 số, chạm vào gọi được; nút Zalo, Messenger mở đúng.
+- [ ] Trên điện thoại: bấm nút gọi → hiện 2 số, chạm vào gọi được; nút Zalo, Facebook mở đúng.
 - [ ] Mở `https://<ten-mien>/sitemap.xml` → thấy danh sách link dùng đúng tên miền.
 - [ ] Dán link website vào Zalo / Facebook → hiện ảnh logo và tiêu đề.
 

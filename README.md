@@ -1,6 +1,6 @@
 # Dịch Vụ Xe Du Lịch Văn Hồi – Website
 
-Website giới thiệu dịch vụ cho thuê xe du lịch hợp đồng (Fortuner 7 chỗ, Ford Transit 16 – 18 chỗ). Khách xem xe thật, xem điểm du lịch, gọi điện / nhắn Zalo / Messenger một chạm, hoặc gửi form tư vấn — thông tin được **gửi về Zalo qua Zalo Bot** và **lưu vào Google Sheets**.
+Website giới thiệu dịch vụ cho thuê xe du lịch hợp đồng (Fortuner 7 chỗ, Ford Transit 16 – 18 chỗ). Khách xem xe thật, xem điểm du lịch, gọi điện / nhắn Zalo / Facebook một chạm, hoặc gửi form tư vấn — thông tin được **gửi về Zalo qua Zalo Bot** và **lưu vào Google Sheets**.
 
 ## Công nghệ
 
@@ -49,7 +49,7 @@ docs/                            # Hướng dẫn triển khai + script Google S
 
 Hầu như mọi thứ nằm trong **`src/data/site.ts`**:
 
-- `site` – tên, số điện thoại, link Zalo / Messenger / Facebook, địa chỉ.
+- `site` – tên, số điện thoại, link Zalo / Facebook, địa chỉ.
 - `cars` – 3 xe trong slider (ảnh ở `public/images/xe/`).
 - `destinations` – 10 điểm du lịch; trang chủ hiện 4 điểm đầu, còn lại nằm sau nút "Xem thêm". Thứ tự trong mảng = thứ tự hiển thị.
 - `reviews` – đánh giá khách hàng. **Hiện là nội dung mẫu — cần thay bằng đánh giá thật** (xin phép khách).

@@ -16,7 +16,6 @@ export const site = {
         { display: "0962.447.441", tel: "0962447441" },
     ],
     zalo: "https://zalo.me/0944601441",
-    messenger: "https://m.me/tran.hoi.624703",
     facebook: "https://www.facebook.com/tran.hoi.624703",
     address: { locality: "Long Khánh", region: "Đồng Nai", country: "VN" }, // TODO: thêm số nhà/đường nếu muốn hiện trên Google
     heroImage: "/images/hero.webp",
