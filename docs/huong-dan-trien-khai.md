@@ -73,7 +73,13 @@ Thấy tin nhắn trên Zalo là xong. Kết quả trả về `"ok": true`.
 
 ### Muốn nhiều người cùng nhận?
 
-Hiện code gửi cho **1 chat_id**. Cách đơn giản nhất: dùng Zalo của người trực điện thoại làm chat_id. Nếu cần gửi cho nhiều người, sửa `src/app/api/lien-he/route.ts` để lặp qua danh sách chat_id (ví dụ `ZALO_CHAT_ID=id1,id2`).
+Mỗi người nhận làm lại **Bước 2** bằng Zalo của mình (nhắn bot 1 tin, lấy `chat_id`), rồi ghi tất cả vào `ZALO_CHAT_ID`, cách nhau bằng dấu phẩy:
+
+```
+ZALO_CHAT_ID=1234567890abcdef,fedcba0987654321
+```
+
+Mỗi người nhận một tin riêng. Một người lỗi (ví dụ chưa nhắn bot) thì những người còn lại vẫn nhận bình thường. Mỗi tin tính vào hạn mức tin nhắn hằng tháng của bot.
 
 ### Mẫu tin nhắn nhận được
 
@@ -132,16 +138,63 @@ git push -u origin main
     | ---------------------- | ------------------------------------------------------------------------------------------------------------------- |
     | `NEXT_PUBLIC_SITE_URL` | Tên miền chính thức, ví dụ `https://xedulichvanhoi.vn` (chưa có tên miền thì dùng `https://<ten-du-an>.vercel.app`) |
     | `ZALO_BOT_TOKEN`       | Token ở phần 1                                                                                                      |
-    | `ZALO_CHAT_ID`         | chat_id ở phần 1                                                                                                    |
+    | `ZALO_CHAT_ID`         | chat_id ở phần 1; nhiều người nhận thì cách nhau bằng dấu phẩy                                                      |
     | `SHEETS_WEBHOOK_URL`   | URL `/exec` ở phần 2                                                                                                |
 
 4. Bấm **Deploy**. Khoảng 1 – 2 phút sau sẽ có link `https://<ten-du-an>.vercel.app`.
 
 ### Bước 3: Gắn tên miền riêng (nên có, tốt cho SEO và uy tín)
 
-1. Mua tên miền `.vn` / `.com.vn` / `.com` (Mắt Bão, PA Việt Nam, Tenten, Namecheap…).
-2. Vercel → Project → **Settings → Domains** → nhập tên miền → làm theo hướng dẫn thêm bản ghi DNS (`A` hoặc `CNAME`) ở nơi mua tên miền.
-3. Sửa `NEXT_PUBLIC_SITE_URL` thành tên miền mới → **Deployments → Redeploy**. Biến này dùng cho sitemap, link chia sẻ Facebook/Zalo và dữ liệu Google, nên **phải đúng tên miền thật**.
+Ví dụ dưới đây dùng tên miền `xedulichvanhoi.vn` mua ở **Hostinger**, thay bằng tên miền của bạn.
+
+**3.1. Thêm tên miền vào Vercel**
+
+1. Vercel → chọn Project → **Settings → Domains** → **Add Domain**.
+2. Nhập `xedulichvanhoi.vn` → **Add**. Khi Vercel hỏi, chọn phương án thêm cả `www.xedulichvanhoi.vn` và **chuyển hướng www về tên miền chính** (khách gõ có hay không có `www` đều vào cùng một trang, tốt cho SEO).
+3. Vercel báo **Invalid Configuration** và hiện bảng bản ghi DNS cần thêm, thường gồm:
+
+    | Loại    | Tên (Name) | Giá trị (Value)                                        |
+    | ------- | ---------- | ------------------------------------------------------ |
+    | `A`     | `@`        | địa chỉ IP Vercel hiển thị (ví dụ `76.76.21.21`)       |
+    | `CNAME` | `www`      | giá trị Vercel hiển thị (ví dụ `cname.vercel-dns.com`) |
+
+    Luôn **copy đúng giá trị trên màn hình Vercel**: Vercel có thể cấp IP / CNAME riêng cho từng dự án, khác ví dụ ở trên.
+
+Giữ tab này mở, sang Hostinger làm tiếp.
+
+**3.2. Sửa DNS trên Hostinger**
+
+1. Đăng nhập https://hpanel.hostinger.com → **Tên miền (Domains)** → chọn `xedulichvanhoi.vn` → **DNS / Nameservers** (Quản lý bản ghi DNS).
+2. Kiểm tra mục **Nameservers** đang là của Hostinger (dạng `ns1.dns-parking.com`, `ns2.dns-parking.com`). Nếu không phải, chọn **Change nameservers → Use Hostinger nameservers** thì bảng bản ghi bên dưới mới có tác dụng.
+3. Trong bảng **DNS records**, **xoá** các bản ghi cũ trùng tên (Hostinger tạo sẵn để trỏ về trang chờ của Hostinger):
+    - bản ghi `A` có Name `@`
+    - bản ghi `CNAME` (hoặc `A`) có Name `www`
+    - bản ghi `AAAA` có Name `@` hoặc `www` nếu có (để lại sẽ làm một số máy vào nhầm trang chờ)
+4. **Thêm** 2 bản ghi mới theo bảng Vercel:
+    - Type `A`, Name `@`, Points to: IP của Vercel, TTL để mặc định (hoặc `3600`).
+    - Type `CNAME`, Name `www`, Target: giá trị CNAME của Vercel.
+5. **Không xoá** các bản ghi `MX`, `TXT` nếu bạn dùng email theo tên miền (ví dụ email Hostinger), nếu không sẽ mất email.
+
+**3.3. Chờ xác nhận**
+
+- Quay lại tab Vercel → Domains, bấm **Refresh**. Thường 5 – 30 phút là hiện **Valid Configuration**, chậm nhất có thể tới 24 – 48 giờ (tên miền `.vn` mới mua đôi khi chậm hơn).
+- Vercel tự cấp **HTTPS (SSL) miễn phí** khi tên miền hợp lệ, không cần mua SSL ở Hostinger.
+- Kiểm tra DNS đã trỏ đúng: mở https://dnschecker.org, nhập tên miền, chọn loại `A` → thấy IP của Vercel ở hầu hết các nơi là được.
+
+**3.4. Cập nhật website theo tên miền mới**
+
+1. Vercel → **Settings → Environment Variables** → sửa `NEXT_PUBLIC_SITE_URL` thành `https://xedulichvanhoi.vn` (có `https://`, không có `/` ở cuối).
+2. **Deployments** → bản mới nhất → **⋯ → Redeploy**. Biến này dùng cho sitemap, link chia sẻ Facebook/Zalo và dữ liệu Google, nên **phải đúng tên miền thật**.
+3. Mở `https://xedulichvanhoi.vn/sitemap.xml` → các link phải bắt đầu bằng tên miền mới.
+
+**Lỗi hay gặp**
+
+| Hiện tượng                                        | Cách xử lý                                                                                                    |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Vercel báo **Invalid Configuration** quá 1 ngày   | Còn bản ghi `A`/`AAAA` cũ của Hostinger chưa xoá, hoặc nameserver không phải của Hostinger. Kiểm tra lại 3.2. |
+| Vào tên miền vẫn thấy trang chờ của Hostinger     | DNS chưa cập nhật xong, hoặc trình duyệt nhớ trang cũ. Thử tab ẩn danh / 4G, đợi thêm.                        |
+| Có `xedulichvanhoi.vn` nhưng `www` không vào được | Thiếu bản ghi `CNAME` cho `www`, hoặc chưa thêm `www` trong Vercel → Domains.                                 |
+| Trình duyệt báo "Không an toàn"                   | SSL chưa cấp xong, đợi Vercel hiện Valid Configuration rồi thử lại.                                           |
 
 ### Bước 4: Kiểm tra sau khi deploy
 

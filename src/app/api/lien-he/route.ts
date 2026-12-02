@@ -12,14 +12,20 @@ export async function POST(req: Request) {
 
     const { ZALO_BOT_TOKEN, ZALO_CHAT_ID, SHEETS_WEBHOOK_URL } = process.env;
     const tasks: Promise<Response>[] = [];
-    if (ZALO_BOT_TOKEN && ZALO_CHAT_ID)
-        tasks.push(
-            fetch(`${ZALO_API}/bot${ZALO_BOT_TOKEN}/sendMessage`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ chat_id: ZALO_CHAT_ID, text: formatLeadMessage(lead) }),
-            }),
-        );
+    // ZALO_CHAT_ID có thể gồm nhiều người nhận, cách nhau bằng dấu phẩy: "id1,id2".
+    const chatIds = (ZALO_CHAT_ID ?? "")
+        .split(",")
+        .map((id) => id.trim())
+        .filter(Boolean);
+    if (ZALO_BOT_TOKEN)
+        for (const chat_id of chatIds)
+            tasks.push(
+                fetch(`${ZALO_API}/bot${ZALO_BOT_TOKEN}/sendMessage`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ chat_id, text: formatLeadMessage(lead) }),
+                }),
+            );
     if (SHEETS_WEBHOOK_URL)
         tasks.push(fetch(SHEETS_WEBHOOK_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(lead) }));
 
