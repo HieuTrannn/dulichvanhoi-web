@@ -8,7 +8,8 @@ export const site = {
     description:
         "Cho thuê xe du lịch hợp đồng Fortuner 7 chỗ, Ford Transit 16 chỗ, 18 chỗ tại Đồng Nai, TP.HCM đi Vũng Tàu, Phan Thiết, Đà Lạt, Nha Trang và các tỉnh. Xe đời mới, tài xế kinh nghiệm, giá cạnh tranh, phục vụ 24/7.",
     // Đặt NEXT_PUBLIC_SITE_URL trên Vercel bằng tên miền thật (vd: https://xedulichvanhoi.vn)
-    url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+    // Tự thêm https:// nếu quên và bỏ "/" cuối, để build không lỗi "Invalid URL" và link không bị "//".
+    url: (process.env.NEXT_PUBLIC_SITE_URL?.trim() || "http://localhost:3000").replace(/^(?!https?:\/\/)/, "https://").replace(/\/+$/, ""),
     // `tel` không có dấu cách, `display` để hiển thị.
     phones: [
         { display: "0944.601.441", tel: "0944601441" },
