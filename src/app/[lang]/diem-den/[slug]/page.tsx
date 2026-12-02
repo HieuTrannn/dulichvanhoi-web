@@ -6,23 +6,27 @@ import { notFound } from "next/navigation";
 import { BookingCta } from "@/components/site/booking-cta";
 import { FocusCards } from "@/components/ui/focus-cards";
 import { Skeleton } from "@/components/ui/skeleton";
-import { destinations, site } from "@/data/site";
+import { destinations as allDestinations } from "@/data/site";
+import { fmt } from "@/i18n/config";
+import { getI18n } from "@/i18n/server";
 
 type Props = { params: Promise<{ slug: string }> };
 
 export const dynamicParams = false;
-export const generateStaticParams = () => destinations.map((d) => ({ slug: d.slug }));
+export const generateStaticParams = () => allDestinations.map((d) => ({ slug: d.slug }));
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { slug } = await params;
+    const { t, site, destinations, href } = await getI18n();
     const d = destinations.find((x) => x.slug === slug);
     if (!d) return {};
-    const title = `Thuê xe du lịch đi ${d.name} – xe 7, 16, 18 chỗ`;
-    const description = `${d.summary} Thuê xe hợp đồng đi ${d.name} từ Đồng Nai, TP.HCM (${d.distance}). Gọi ${site.phones[0].display}.`;
+    const title = fmt(t.meta.detailTitle, { name: d.name });
+    const description = fmt(t.meta.detailDescription, { summary: d.summary, name: d.name, distance: d.distance, phone: site.phones[0].display });
+    const path = `/diem-den/${d.slug}`;
     return {
         title,
         description,
-        alternates: { canonical: `/diem-den/${d.slug}` },
+        alternates: { canonical: href(path), languages: { vi: path, en: `/en${path}`, "x-default": path } },
         openGraph: { title, description, images: [{ url: d.image, width: 1280, height: 880, alt: d.name }] },
     };
 }
@@ -39,10 +43,11 @@ const Fact = ({ icon: Icon, label, value }: { icon: typeof IconRoute; label: str
 
 export default async function DestinationPage({ params }: Props) {
     const { slug } = await params;
+    const { t, site, destinations, href } = await getI18n();
     const d = destinations.find((x) => x.slug === slug);
     if (!d) notFound();
     const others = destinations.filter((x) => x.slug !== d.slug).slice(0, 4);
-    const url = `${site.url}/diem-den/${d.slug}`;
+    const url = `${site.url}${href(`/diem-den/${d.slug}`)}`;
     const jsonLd = [
         {
             "@context": "https://schema.org",
@@ -51,19 +56,27 @@ export default async function DestinationPage({ params }: Props) {
             description: d.summary,
             url,
             image: new URL(d.image, site.url).href,
-            touristType: ["Gia đình", "Đoàn công ty", "Hành hương"],
+            touristType: t.meta.touristTypes,
             includesAttraction: d.highlights.map((h) => ({ "@type": "TouristAttraction", name: h.name, description: h.text })),
         },
         {
             "@context": "https://schema.org",
             "@type": "BreadcrumbList",
             itemListElement: [
-                { "@type": "ListItem", position: 1, name: "Trang chủ", item: site.url },
-                { "@type": "ListItem", position: 2, name: "Điểm đến", item: `${site.url}/#diem-den` },
+                { "@type": "ListItem", position: 1, name: t.meta.home, item: `${site.url}${href("/")}` },
+                { "@type": "ListItem", position: 2, name: t.nav.destinations, item: `${site.url}${href("/#diem-den")}` },
                 { "@type": "ListItem", position: 3, name: d.name, item: url },
             ],
         },
     ];
+    const Credit = ({ credit }: { credit: { author: string; license: string; source: string } }) => (
+        <>
+            {t.detail.photo}:{" "}
+            <a href={credit.source} target="_blank" rel="noopener nofollow" className="underline">
+                {credit.author}
+            </a>
+        </>
+    );
 
     return (
         <article>
@@ -73,42 +86,38 @@ export default async function DestinationPage({ params }: Props) {
                 <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/85 via-black/30 to-black/10" />
                 <div className="mx-auto w-full max-w-5xl px-4 py-10 md:px-8">
                     <Link
-                        href="/#diem-den"
+                        href={href("/#diem-den")}
                         className="inline-flex items-center gap-1.5 rounded-full bg-white/90 px-4 py-2.5 text-sm font-semibold text-neutral-900 shadow-md backdrop-blur transition hover:bg-white active:scale-95"
                     >
-                        <IconArrowLeft className="size-5" aria-hidden="true" /> Trở về
+                        <IconArrowLeft className="size-5" aria-hidden="true" /> {t.detail.back}
                     </Link>
-                    <h1 className="mt-3 text-4xl font-bold text-white md:text-5xl">Thuê xe đi {d.name}</h1>
+                    <h1 className="mt-3 text-4xl font-bold text-white md:text-5xl">{fmt(t.detail.h1, { name: d.name })}</h1>
                     <p className="mt-2 flex items-center gap-1 text-white/85">
                         <IconMapPin className="size-4 shrink-0" aria-hidden="true" /> {d.region}
                     </p>
                 </div>
             </div>
             <p className="mx-auto max-w-5xl px-4 pt-2 text-right text-xs text-neutral-500 md:px-8">
-                Ảnh:{" "}
-                <a href={d.credit.source} target="_blank" rel="noopener nofollow" className="underline">
-                    {d.credit.author}
-                </a>{" "}
-                / Wikimedia Commons, {d.credit.license}
+                <Credit credit={d.credit} /> / Wikimedia Commons, {d.credit.license}
             </p>
 
             <div className="mx-auto max-w-5xl space-y-12 px-4 py-10 md:px-8">
                 <dl className="grid gap-4 sm:grid-cols-2">
-                    <Fact icon={IconRoute} label="Quãng đường" value={d.distance} />
-                    <Fact icon={IconClock} label="Lịch trình gợi ý" value={d.duration} />
-                    <Fact icon={IconCalendarTime} label="Thời điểm đẹp" value={d.bestTime} />
-                    <Fact icon={IconCar} label="Xe gợi ý" value={d.suggestedCar} />
+                    <Fact icon={IconRoute} label={t.detail.distance} value={d.distance} />
+                    <Fact icon={IconClock} label={t.detail.duration} value={d.duration} />
+                    <Fact icon={IconCalendarTime} label={t.detail.bestTime} value={d.bestTime} />
+                    <Fact icon={IconCar} label={t.detail.car} value={d.suggestedCar} />
                 </dl>
 
                 <section className="space-y-4 text-lg leading-relaxed text-neutral-700 dark:text-neutral-300">
-                    <h2 className="text-2xl font-bold text-neutral-900 dark:text-white">Giới thiệu {d.name}</h2>
+                    <h2 className="text-2xl font-bold text-neutral-900 dark:text-white">{fmt(t.detail.intro, { name: d.name })}</h2>
                     {d.intro.map((p) => (
                         <p key={p.slice(0, 20)}>{p}</p>
                     ))}
                 </section>
 
                 <section>
-                    <h2 className="text-2xl font-bold text-neutral-900 dark:text-white">Điểm tham quan nổi bật</h2>
+                    <h2 className="text-2xl font-bold text-neutral-900 dark:text-white">{t.detail.highlights}</h2>
                     <ul className="mt-5 grid gap-4 sm:grid-cols-2">
                         {d.highlights.map((h) => (
                             <li
@@ -127,11 +136,7 @@ export default async function DestinationPage({ params }: Props) {
                                         />
                                         {h.credit && (
                                             <figcaption className="absolute right-0 bottom-0 max-w-full truncate rounded-tl-lg bg-black/55 px-2 py-0.5 text-[11px] text-white/85">
-                                                Ảnh:{" "}
-                                                <a href={h.credit.source} target="_blank" rel="noopener nofollow" className="underline">
-                                                    {h.credit.author}
-                                                </a>
-                                                , {h.credit.license}
+                                                <Credit credit={h.credit} />, {h.credit.license}
                                             </figcaption>
                                         )}
                                     </figure>
@@ -150,20 +155,28 @@ export default async function DestinationPage({ params }: Props) {
 
                 <section className="rounded-2xl bg-amber-50 p-6 dark:bg-amber-950/30">
                     <h2 className="flex items-center gap-2 text-xl font-bold text-neutral-900 dark:text-white">
-                        <IconBulb className="size-6 text-amber-500" aria-hidden="true" /> Kinh nghiệm đi {d.name}
+                        <IconBulb className="size-6 text-amber-500" aria-hidden="true" /> {fmt(t.detail.tips, { name: d.name })}
                     </h2>
                     <ul className="mt-3 list-disc space-y-2 pl-5 text-neutral-700 dark:text-neutral-300">
-                        {d.tips.map((t) => (
-                            <li key={t}>{t}</li>
+                        {d.tips.map((tip) => (
+                            <li key={tip}>{tip}</li>
                         ))}
                     </ul>
                 </section>
 
                 <BookingCta destination={d.name} />
 
-                <nav aria-label="Điểm đến khác">
-                    <h2 className="mb-5 text-2xl font-bold text-neutral-900 dark:text-white">Điểm đến khác</h2>
-                    <FocusCards cards={others.map((o) => ({ title: o.name, subtitle: o.distance.split(",")[0], src: o.image, href: `/diem-den/${o.slug}` }))} />
+                <nav aria-label={t.detail.others}>
+                    <h2 className="mb-5 text-2xl font-bold text-neutral-900 dark:text-white">{t.detail.others}</h2>
+                    <FocusCards
+                        cards={others.map((o) => ({
+                            title: o.name,
+                            subtitle: o.distance.split(",")[0],
+                            src: o.image,
+                            href: href(`/diem-den/${o.slug}`),
+                            alt: fmt(t.destinationsGrid.alt, { name: o.name }),
+                        }))}
+                    />
                 </nav>
             </div>
         </article>

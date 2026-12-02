@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { buildLead, formatLeadMessage } from "./lead";
+import { toVietnamese } from "./translate";
 
 // Zalo Bot Platform (bot.zaloplatforms.com): API kiểu Telegram, token đặt trong URL.
 const ZALO_API = "https://bot-api.zaloplatforms.com";
@@ -18,19 +19,31 @@ export async function POST(req: Request) {
         .map((id) => id.trim())
         .filter(Boolean);
     if (!ZALO_BOT_TOKEN || !chatIds.length) console.warn("[lien-he] Bỏ qua Zalo: thiếu ZALO_BOT_TOKEN hoặc ZALO_CHAT_ID");
-    else
+    else {
+        // Khách nước ngoài: dịch các ô khách tự gõ sang tiếng Việt cho người nhận tin (Google Sheet vẫn lưu nguyên văn).
+        const text =
+            lead.lang === "en"
+                ? Promise.all([toVietnamese(lead.pickup), toVietnamese(lead.dropoff), toVietnamese(lead.note)]).then(([pickup, dropoff, note]) =>
+                      formatLeadMessage(lead, { pickup, dropoff, note }),
+                  )
+                : Promise.resolve(formatLeadMessage(lead));
         for (const chat_id of chatIds)
             tasks.push(
-                fetch(`${ZALO_API}/bot${ZALO_BOT_TOKEN}/sendMessage`, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ chat_id, text: formatLeadMessage(lead) }),
-                }).then(async (r) => {
-                    // Zalo báo lỗi bằng {"ok": false, ...} kể cả khi HTTP 200, nên phải đọc nội dung.
-                    const res = await r.json().catch(() => null);
-                    if (!r.ok || !res?.ok) throw new Error(`Zalo chat_id ${chat_id}: ${res?.error_code ?? r.status} ${res?.description ?? ""}`);
-                }),
+                text
+                    .then((t) =>
+                        fetch(`${ZALO_API}/bot${ZALO_BOT_TOKEN}/sendMessage`, {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ chat_id, text: t }),
+                        }),
+                    )
+                    .then(async (r) => {
+                        // Zalo báo lỗi bằng {"ok": false, ...} kể cả khi HTTP 200, nên phải đọc nội dung.
+                        const res = await r.json().catch(() => null);
+                        if (!r.ok || !res?.ok) throw new Error(`Zalo chat_id ${chat_id}: ${res?.error_code ?? r.status} ${res?.description ?? ""}`);
+                    }),
             );
+    }
     if (SHEETS_WEBHOOK_URL)
         tasks.push(
             fetch(SHEETS_WEBHOOK_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(lead) }).then((r) => {

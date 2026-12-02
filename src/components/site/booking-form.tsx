@@ -3,7 +3,8 @@
 import { type FormEvent, type ReactNode, useState } from "react";
 import { IconCircleCheck, IconLoader2 } from "@tabler/icons-react";
 import { DateInput, Input, Label, Select, Textarea } from "@/components/ui/input";
-import { cars } from "@/data/site";
+import type { Locale } from "@/i18n/config";
+import type { Dictionary } from "@/i18n/dictionaries/vi";
 import { cn } from "@/lib/utils";
 
 const Field = ({ id, label, required, className, children }: { id: string; label: string; required?: boolean; className?: string; children: ReactNode }) => (
@@ -16,7 +17,8 @@ const Field = ({ id, label, required, className, children }: { id: string; label
     </div>
 );
 
-export const BookingForm = () => {
+/** `cars`: `value` là tên xe tiếng Việt (gửi đi), `label` hiển thị theo ngôn ngữ, `slug` để slider chọn sẵn xe. */
+export const BookingForm = ({ t, cars, lang }: { t: Dictionary["form"]; cars: { slug: string; value: string; label: string }[]; lang: Locale }) => {
     const [tripType, setTripType] = useState("trong-ngay");
     const [status, setStatus] = useState<"idle" | "sending" | "ok" | "error">("idle");
 
@@ -28,7 +30,7 @@ export const BookingForm = () => {
             const res = await fetch("/api/lien-he", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(Object.fromEntries(new FormData(form))),
+                body: JSON.stringify({ ...Object.fromEntries(new FormData(form)), lang }),
             });
             if (!res.ok) throw new Error();
             form.reset();
@@ -42,52 +44,53 @@ export const BookingForm = () => {
         return (
             <div role="status" className="flex flex-col items-center gap-3 rounded-2xl bg-green-50 p-8 text-center dark:bg-green-950/40">
                 <IconCircleCheck className="size-12 text-green-600" aria-hidden="true" />
-                <p className="text-lg font-semibold text-green-700 dark:text-green-400">Đã gửi thông tin thành công!</p>
-                <p className="text-neutral-600 dark:text-neutral-300">Chúng tôi sẽ gọi lại tư vấn cho bạn trong ít phút.</p>
+                <p className="text-lg font-semibold text-green-700 dark:text-green-400">{t.successTitle}</p>
+                <p className="text-neutral-600 dark:text-neutral-300">{t.successText}</p>
                 <button
                     type="button"
                     onClick={() => setStatus("idle")}
                     className="mt-2 rounded-lg px-4 py-2 font-semibold text-brand-700 ring-1 ring-brand-300 dark:text-brand-400"
                 >
-                    Gửi yêu cầu khác
+                    {t.again}
                 </button>
             </div>
         );
 
     return (
         <form onSubmit={onSubmit} className="grid gap-5 sm:grid-cols-2">
-            <Field id="name" label="Họ và tên" required>
-                <Input id="name" name="name" placeholder="Nguyễn Văn A" required autoComplete="name" maxLength={100} />
+            <Field id="name" label={t.name} required>
+                <Input id="name" name="name" placeholder={t.namePlaceholder} required autoComplete="name" maxLength={100} />
             </Field>
-            <Field id="phone" label="Số điện thoại" required>
+            <Field id="phone" label={t.phone} required>
                 <Input
                     id="phone"
                     name="phone"
                     type="tel"
-                    placeholder="09xx xxx xxx"
+                    placeholder={t.phonePlaceholder}
                     required
                     autoComplete="tel"
-                    pattern="(\+?84|0)[0-9 .\-]{9,14}"
-                    title="Số điện thoại Việt Nam, VD: 0944 601 441"
+                    // Số Việt Nam (0… / +84…) hoặc số quốc tế bắt đầu bằng + cho khách nước ngoài; server kiểm tra lại.
+                    pattern="(\+?84|0)[0-9 .\-]{9,14}|\+[0-9 .\-]{8,20}"
+                    title={t.phoneTitle}
                 />
             </Field>
-            <Field id="car" label="Chọn xe" className="sm:col-span-2">
+            <Field id="car" label={t.car} className="sm:col-span-2">
                 <Select id="car" name="car" defaultValue="">
-                    <option value="">Chưa chọn / cần tư vấn</option>
+                    <option value="">{t.carNone}</option>
                     {cars.map((c) => (
-                        <option key={c.slug} value={c.name}>
-                            {c.name} ({c.color})
+                        <option key={c.slug} value={c.value} data-slug={c.slug}>
+                            {c.label}
                         </option>
                     ))}
                 </Select>
             </Field>
 
             <fieldset className="flex flex-col gap-3 sm:col-span-2">
-                <legend className="mb-3 text-sm font-medium text-black dark:text-white">Hình thức thuê</legend>
+                <legend className="mb-3 text-sm font-medium text-black dark:text-white">{t.tripType}</legend>
                 <div className="flex flex-wrap gap-x-6 gap-y-3">
                     {[
-                        ["trong-ngay", "Đi về trong ngày"],
-                        ["nhieu-ngay", "Nhiều ngày (có ngày về)"],
+                        ["trong-ngay", t.sameDay],
+                        ["nhieu-ngay", t.multiDay],
                     ].map(([value, label]) => (
                         <label key={value} className="flex cursor-pointer items-center gap-2 text-neutral-700 dark:text-neutral-200">
                             <input
@@ -104,25 +107,25 @@ export const BookingForm = () => {
                 </div>
             </fieldset>
 
-            <Field id="startDate" label="Ngày đi" required>
+            <Field id="startDate" label={t.startDate} required>
                 <DateInput id="startDate" name="startDate" required />
             </Field>
             {tripType === "nhieu-ngay" ? (
-                <Field id="endDate" label="Ngày về" required>
+                <Field id="endDate" label={t.endDate} required>
                     <DateInput id="endDate" name="endDate" required />
                 </Field>
             ) : (
                 <div className="hidden sm:block" />
             )}
 
-            <Field id="pickup" label="Điểm đón" required>
-                <Input id="pickup" name="pickup" placeholder="VD: Long Khánh, Đồng Nai" required maxLength={200} />
+            <Field id="pickup" label={t.pickup} required>
+                <Input id="pickup" name="pickup" placeholder={t.pickupPlaceholder} required maxLength={200} />
             </Field>
-            <Field id="dropoff" label="Điểm đến / trả" required>
-                <Input id="dropoff" name="dropoff" placeholder="VD: Vũng Tàu" required maxLength={200} />
+            <Field id="dropoff" label={t.dropoff} required>
+                <Input id="dropoff" name="dropoff" placeholder={t.dropoffPlaceholder} required maxLength={200} />
             </Field>
-            <Field id="note" label="Ghi chú" className="sm:col-span-2">
-                <Textarea id="note" name="note" placeholder="Số người, giờ đón, yêu cầu thêm..." rows={3} maxLength={1000} />
+            <Field id="note" label={t.note} className="sm:col-span-2">
+                <Textarea id="note" name="note" placeholder={t.notePlaceholder} rows={3} maxLength={1000} />
             </Field>
 
             {/* Bẫy chống bot spam: người thật không thấy ô này */}
@@ -135,12 +138,12 @@ export const BookingForm = () => {
                     className="group/btn relative flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-br from-brand-500 to-brand-700 font-semibold text-white shadow-[0px_1px_0px_0px_#ffffff40_inset,0px_-1px_0px_0px_#ffffff40_inset] transition hover:brightness-110 disabled:opacity-60"
                 >
                     {status === "sending" && <IconLoader2 className="size-5 animate-spin" aria-hidden="true" />}
-                    Gửi yêu cầu tư vấn →
+                    {t.submit}
                     <span className="absolute inset-x-0 -bottom-px block h-px w-full bg-gradient-to-r from-transparent via-white to-transparent opacity-0 transition duration-500 group-hover/btn:opacity-100" />
                 </button>
                 {status === "error" && (
                     <p role="alert" className="text-sm text-red-600 dark:text-red-400">
-                        Gửi chưa thành công. Vui lòng kiểm tra lại thông tin, hoặc gọi điện / nhắn Zalo trực tiếp.
+                        {t.error}
                     </p>
                 )}
             </div>

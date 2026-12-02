@@ -13,9 +13,11 @@ export const InfiniteMovingCards = ({
     direction = "left",
     speed = "slow",
     pauseOnHover = true,
+    starsLabel,
     className,
 }: {
     items: Review[];
+    starsLabel: string;
     direction?: "left" | "right";
     speed?: "fast" | "normal" | "slow";
     pauseOnHover?: boolean;
@@ -62,7 +64,7 @@ export const InfiniteMovingCards = ({
                         className="relative w-[300px] max-w-full shrink-0 rounded-2xl border border-b-0 border-zinc-200 bg-[linear-gradient(180deg,#fafafa,#f5f5f5)] px-6 py-6 md:w-[420px] md:px-8 dark:border-zinc-700 dark:bg-[linear-gradient(180deg,#27272a,#18181b)]"
                     >
                         <figure>
-                            <div className="flex gap-0.5 text-amber-400" role="img" aria-label="5 trên 5 sao">
+                            <div className="flex gap-0.5 text-amber-400" role="img" aria-label={starsLabel}>
                                 {Array.from({ length: 5 }, (_, i) => (
                                     <IconStarFilled key={i} className="size-4" aria-hidden="true" />
                                 ))}

@@ -6,6 +6,7 @@ import { IconChevronLeft, IconChevronRight, IconUsers } from "@tabler/icons-reac
 import Image from "next/image";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { Car } from "@/data/site";
+import type { Dictionary } from "@/i18n/dictionaries/vi";
 import { cn } from "@/lib/utils";
 
 const AUTOPLAY_MS = 5000;
@@ -13,13 +14,13 @@ const AUTOPLAY_MS = 5000;
 const navBtn =
     "flex size-12 items-center justify-center rounded-full bg-white text-neutral-800 shadow-md ring-1 ring-neutral-200 transition hover:bg-brand-50 active:scale-95 dark:bg-neutral-900 dark:text-white dark:ring-neutral-700";
 
-/** Chọn sẵn xe trong form đặt xe; thẻ <a href="#dat-xe"> tự cuộn xuống form. */
-const preselect = (name: string) => {
-    const select = document.getElementById("car") as HTMLSelectElement | null;
-    if (select) select.value = name;
+/** Chọn sẵn xe trong form đặt xe (theo slug, vì tên xe đổi theo ngôn ngữ); thẻ <a href="#dat-xe"> tự cuộn xuống form. */
+const preselect = (slug: string) => {
+    const option = document.querySelector<HTMLOptionElement>(`#car option[data-slug="${slug}"]`);
+    if (option) option.selected = true;
 };
 
-export function CarSlider({ cars }: { cars: Car[] }) {
+export function CarSlider({ cars, t }: { cars: Car[]; t: Dictionary["slider"] }) {
     const [active, setActive] = useState(0);
     const [paused, setPaused] = useState(false);
     const startX = useRef<number | null>(null);
@@ -53,7 +54,7 @@ export function CarSlider({ cars }: { cars: Car[] }) {
             <div
                 role="region"
                 aria-roledescription="carousel"
-                aria-label="Danh sách xe"
+                aria-label={t.region}
                 onPointerDown={onPointerDown}
                 onPointerUp={onPointerUp}
                 onPointerCancel={() => (startX.current = null)}
@@ -92,7 +93,7 @@ export function CarSlider({ cars }: { cars: Car[] }) {
                                     <Skeleton className="absolute inset-0 rounded-none" />
                                     <Image
                                         src={car.image}
-                                        alt={`${car.name} màu ${car.color}`}
+                                        alt={`${car.name} – ${car.color}`}
                                         fill
                                         draggable={false}
                                         sizes="(min-width: 640px) 384px, 78vw"
@@ -104,9 +105,11 @@ export function CarSlider({ cars }: { cars: Car[] }) {
                                     <h3 className="text-xl font-bold text-neutral-900 dark:text-white">{car.name}</h3>
                                     <p className="mt-1 flex items-center gap-3 text-sm text-neutral-500 dark:text-neutral-400">
                                         <span className="inline-flex items-center gap-1">
-                                            <IconUsers className="size-4" aria-hidden="true" /> {car.seats} chỗ
+                                            <IconUsers className="size-4" aria-hidden="true" /> {car.seats} {t.seats}
                                         </span>
-                                        <span>Màu {car.color.toLowerCase()}</span>
+                                        <span>
+                                            {t.color} {car.color.toLowerCase()}
+                                        </span>
                                     </p>
                                     <ul className="mt-3 flex-1 space-y-1.5 text-sm text-neutral-700 sm:text-base dark:text-neutral-300">
                                         {car.specs.map((s) => (
@@ -115,10 +118,10 @@ export function CarSlider({ cars }: { cars: Car[] }) {
                                     </ul>
                                     <a
                                         href="#dat-xe"
-                                        onClick={() => preselect(car.name)}
+                                        onClick={() => preselect(car.slug)}
                                         className="mt-5 block w-full rounded-xl bg-brand-600 px-4 py-3.5 text-center font-semibold text-white transition hover:bg-brand-700 active:scale-[0.98]"
                                     >
-                                        Đặt xe này
+                                        {t.book}
                                     </a>
                                 </div>
                             </div>
@@ -134,7 +137,7 @@ export function CarSlider({ cars }: { cars: Car[] }) {
                             key={`pick-${car.slug}`}
                             type="button"
                             onClick={() => setActive(i)}
-                            aria-label={`Xem ${car.name}`}
+                            aria-label={`${t.show} ${car.name}`}
                             className={cn("z-40 h-full w-[18%] self-stretch", offset < 0 ? "justify-self-start" : "justify-self-end")}
                         />
                     );
@@ -142,7 +145,7 @@ export function CarSlider({ cars }: { cars: Car[] }) {
             </div>
 
             <div className="mt-8 flex items-center justify-center gap-5">
-                <button type="button" onClick={() => go(-1)} aria-label="Xe trước" className={navBtn}>
+                <button type="button" onClick={() => go(-1)} aria-label={t.prev} className={navBtn}>
                     <IconChevronLeft className="size-6" aria-hidden="true" />
                 </button>
                 <div className="flex gap-2">
@@ -151,7 +154,7 @@ export function CarSlider({ cars }: { cars: Car[] }) {
                             key={car.slug}
                             type="button"
                             onClick={() => setActive(i)}
-                            aria-label={`Xem ${car.name}`}
+                            aria-label={`${t.show} ${car.name}`}
                             aria-current={i === active}
                             className={cn(
                                 "h-2.5 rounded-full transition-all duration-300",
@@ -160,12 +163,12 @@ export function CarSlider({ cars }: { cars: Car[] }) {
                         />
                     ))}
                 </div>
-                <button type="button" onClick={() => go(1)} aria-label="Xe tiếp theo" className={navBtn}>
+                <button type="button" onClick={() => go(1)} aria-label={t.next} className={navBtn}>
                     <IconChevronRight className="size-6" aria-hidden="true" />
                 </button>
             </div>
             <p className="sr-only" aria-live={paused ? "polite" : "off"}>
-                Đang xem {cars[active].name}
+                {t.viewing} {cars[active].name}
             </p>
         </div>
     );

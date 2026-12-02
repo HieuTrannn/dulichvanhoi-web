@@ -1,9 +1,17 @@
 import type { MetadataRoute } from "next";
 import { destinations, site } from "@/data/site";
 
+// Mỗi trang có 2 bản (vi ở gốc, en dưới /en); khai báo bản ngôn ngữ còn lại để Google không coi là trùng lặp.
+const entry = (path: string, priority: number, changeFrequency: "weekly" | "monthly") => {
+    const languages = { vi: `${site.url}${path}`, en: `${site.url}/en${path === "/" ? "" : path}` };
+    return (["vi", "en"] as const).map((lang) => ({
+        url: languages[lang].replace(/\/$/, ""),
+        changeFrequency,
+        priority: lang === "vi" ? priority : priority - 0.1,
+        alternates: { languages },
+    }));
+};
+
 export default function sitemap(): MetadataRoute.Sitemap {
-    return [
-        { url: site.url, changeFrequency: "weekly", priority: 1 },
-        ...destinations.map((d) => ({ url: `${site.url}/diem-den/${d.slug}`, changeFrequency: "monthly" as const, priority: 0.8 })),
-    ];
+    return [...entry("/", 1, "weekly"), ...destinations.flatMap((d) => entry(`/diem-den/${d.slug}`, 0.8, "monthly"))];
 }

@@ -6,7 +6,7 @@
         "dev": "next dev --turbopack",
         "build": "next build",
         "start": "next start",
-        "test": "node --test src/app/api/lien-he/lead.test.mjs"
+        "test": "node --test src/app/api/lien-he/lead.test.mjs src/i18n/content.test.mjs"
     },
     "dependencies": {
         "@tabler/icons-react": "^3.54.0",

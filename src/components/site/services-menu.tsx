@@ -4,11 +4,19 @@
 import { useEffect, useRef, useState } from "react";
 import { IconChevronDown } from "@tabler/icons-react";
 import Link from "next/link";
-import { offerings } from "@/data/site";
 import { cn } from "@/lib/utils";
 import { offeringIcons as icons } from "./offering-icons";
 
-export const ServicesMenu = ({ className }: { className?: string }) => {
+type Props = {
+    label: string;
+    heading: string;
+    /** Link mỗi dịch vụ (tới form đặt xe theo ngôn ngữ). */
+    href: string;
+    offerings: readonly { icon: keyof typeof icons; title: string }[];
+    className?: string;
+};
+
+export const ServicesMenu = ({ label, heading, href, offerings, className }: Props) => {
     const [open, setOpen] = useState(false);
     const ref = useRef<HTMLDivElement>(null);
 
@@ -37,14 +45,14 @@ export const ServicesMenu = ({ className }: { className?: string }) => {
                     className,
                 )}
             >
-                Dịch vụ
+                {label}
                 <IconChevronDown className={cn("size-4 transition-transform", open && "rotate-180")} aria-hidden="true" />
             </button>
             {open && (
                 <div className="absolute inset-x-0 top-full z-50 border-b border-neutral-200 bg-white shadow-xl dark:border-neutral-800 dark:bg-neutral-950">
                     <div className="mx-auto max-w-7xl px-4 py-5 md:px-8">
                         <p className="text-sm font-bold tracking-wide text-neutral-900 uppercase dark:text-white">
-                            Dịch vụ của chúng tôi
+                            {heading}
                             <span className="mt-1 block h-1 w-12 rounded-full bg-brand-500" />
                         </p>
                         <ul className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
@@ -53,7 +61,7 @@ export const ServicesMenu = ({ className }: { className?: string }) => {
                                 return (
                                     <li key={o.title}>
                                         <Link
-                                            href="/#dat-xe"
+                                            href={href}
                                             onClick={() => setOpen(false)}
                                             className="flex items-center gap-3 rounded-xl p-2 text-base font-semibold whitespace-normal text-neutral-800 transition hover:bg-brand-50 dark:text-neutral-100 dark:hover:bg-neutral-900"
                                         >
