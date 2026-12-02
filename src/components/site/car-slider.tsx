@@ -4,6 +4,7 @@
 import { type PointerEvent, useEffect, useRef, useState } from "react";
 import { IconChevronLeft, IconChevronRight, IconUsers } from "@tabler/icons-react";
 import Image from "next/image";
+import Link from "next/link";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { Car } from "@/data/site";
 import type { Dictionary } from "@/i18n/dictionaries/vi";
@@ -20,7 +21,8 @@ const preselect = (slug: string) => {
     if (option) option.selected = true;
 };
 
-export function CarSlider({ cars, t }: { cars: Car[]; t: Dictionary["slider"] }) {
+/** `detailBase`: đường dẫn trang chi tiết xe theo ngôn ngữ, VD "/xe/" hoặc "/en/xe/". */
+export function CarSlider({ cars, t, detailBase }: { cars: Car[]; t: Dictionary["slider"]; detailBase: string }) {
     const [active, setActive] = useState(0);
     const [paused, setPaused] = useState(false);
     const startX = useRef<number | null>(null);
@@ -116,13 +118,21 @@ export function CarSlider({ cars, t }: { cars: Car[]; t: Dictionary["slider"] })
                                             <li key={s}>✓ {s}</li>
                                         ))}
                                     </ul>
-                                    <a
-                                        href="#dat-xe"
-                                        onClick={() => preselect(car.slug)}
-                                        className="mt-5 block w-full rounded-xl bg-brand-600 px-4 py-3.5 text-center font-semibold text-white transition hover:bg-brand-700 active:scale-[0.98]"
-                                    >
-                                        {t.book}
-                                    </a>
+                                    <div className="mt-5 grid grid-cols-2 gap-2">
+                                        <Link
+                                            href={detailBase + car.slug}
+                                            className="rounded-xl px-3 py-3.5 text-center font-semibold text-brand-700 ring-1 ring-brand-300 transition hover:bg-brand-50 active:scale-[0.98] dark:text-brand-300 dark:ring-brand-700 dark:hover:bg-neutral-800"
+                                        >
+                                            {t.details}
+                                        </Link>
+                                        <a
+                                            href="#dat-xe"
+                                            onClick={() => preselect(car.slug)}
+                                            className="rounded-xl bg-brand-600 px-3 py-3.5 text-center font-semibold text-white transition hover:bg-brand-700 active:scale-[0.98]"
+                                        >
+                                            {t.book}
+                                        </a>
+                                    </div>
                                 </div>
                             </div>
                         </article>

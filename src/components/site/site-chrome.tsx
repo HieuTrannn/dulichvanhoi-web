@@ -1,7 +1,6 @@
-import { IconArmchair, IconArrowRight, IconPhoneCall } from "@tabler/icons-react";
+import { IconArmchair, IconArrowRight, IconBrandFacebookFilled } from "@tabler/icons-react";
 import Image from "next/image";
 import Link from "next/link";
-import { fmt } from "@/i18n/config";
 import { getI18n } from "@/i18n/server";
 import { ZaloIcon } from "./brand-icons";
 import { LangSwitch } from "./lang-switch";
@@ -61,9 +60,9 @@ export const SiteHeader = async () => {
                         <ZaloIcon className="size-5" />
                         <span className="hidden xl:inline">{t.actions.zalo}</span>
                     </a>
-                    <a href={`tel:${site.phones[0].tel}`} aria-label={fmt(t.actions.call, { phone: site.phones[0].display })} className={outlineBtn}>
-                        <IconPhoneCall className="size-5 text-green-600" aria-hidden="true" />
-                        <span className="hidden xl:inline">{site.phones[0].display}</span>
+                    <a href={site.facebook} target="_blank" rel="noopener" aria-label="Facebook" className={outlineBtn}>
+                        <IconBrandFacebookFilled className="size-5 text-[#1877F2]" aria-hidden="true" />
+                        <span className="hidden xl:inline">Facebook</span>
                     </a>
                     <Link
                         href={href("/#dat-xe")}
@@ -95,7 +94,7 @@ export const CarStrip = async () => {
                 {cars.map((c) => (
                     <li key={c.slug}>
                         <Link
-                            href={href("/#xe")}
+                            href={href(`/xe/${c.slug}`)}
                             className="flex items-center justify-center gap-3 rounded-xl p-1.5 transition hover:bg-brand-50 md:justify-start dark:hover:bg-neutral-900"
                         >
                             <span className="hidden size-10 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-700 sm:flex dark:bg-brand-950 dark:text-brand-300">
@@ -139,6 +138,10 @@ export const SiteFooter = async () => {
                             ·{" "}
                             <a href={site.facebook} className="hover:text-white">
                                 Facebook
+                            </a>{" "}
+                            ·{" "}
+                            <a href={site.googleMaps.url} className="hover:text-white">
+                                Google Maps
                             </a>
                         </li>
                     </ul>

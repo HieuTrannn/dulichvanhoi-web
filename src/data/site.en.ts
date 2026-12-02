@@ -9,34 +9,102 @@ type DestinationText = Pick<Destination, "name" | "region" | "distance" | "durat
 export const siteEn = {
     name: "Van Hoi Travel Car Rental",
     shortName: "Van Hoi Travel",
-    tagline: "Private 7, 16 & 18-seat vehicles with experienced drivers, available 24/7",
+    tagline: "Private 4, 7, 16, 18, 29 & 45-seat vehicles with experienced drivers, available 24/7",
     description:
         "Private car hire with driver: Toyota Fortuner 7-seater, Ford Transit 16 & 18-seat vans from Dong Nai and Ho Chi Minh City to Vung Tau, Phan Thiet, Da Lat, Nha Trang and all provinces. New vehicles, experienced drivers, fair prices, 24/7 service.",
 };
 
-export const carsEn: Record<string, Pick<Car, "name" | "color" | "use" | "specs">> = {
+// Tiện ích chung của 2 xe Transit thế hệ mới (bản Premium / Premium+), cùng thứ tự với site.ts.
+const transitAmenitiesEn = [
+    "Power sliding door for easy boarding",
+    "Air-conditioning with individual vents for every seat",
+    "USB charging ports for rear passengers",
+    "12.3-inch infotainment screen",
+    "Cup holders",
+    "Overhead luggage rack",
+    "Folding last row for extra luggage space",
+    "Airbags and 3-point seat belts",
+    "Adaptive cruise control (ACC)",
+    "First-aid kit",
+];
+
+/** `galleryAlt`: mô tả ảnh tiếng Anh, cùng thứ tự với `gallery` trong site.ts. */
+export const carsEn: Record<string, Pick<Car, "name" | "color" | "use" | "specs" | "intro" | "facts" | "amenities"> & { galleryAlt?: string[] }> = {
     "transit-18-cho": {
         name: "Ford Transit 18-seater",
         color: "White",
         use: "Large groups, events",
         specs: ["New model, comfortable reclining seats", "USB charging, roof air-conditioning", "Ideal for companies and event shuttles"],
+        intro: [
+            "Our Ford Transit 18-seater is the all-new generation launched in Vietnam in July 2024, in Premium+ trim — the top of the Transit range. The high roof and spacious cabin let passengers move around comfortably.",
+            "It is ideal for company groups, event shuttles, weddings, pilgrimages and large tour groups. The strong yet economical 2.3L diesel engine stays smooth and reliable on long trips such as Da Lat or Nha Trang.",
+        ],
+        facts: [
+            { label: "Generation", value: "All-new Ford Transit (2024 onwards), Premium+ trim" },
+            { label: "Seats", value: "18 seats" },
+            { label: "Engine", value: "2.3L diesel, 6-speed manual" },
+            { label: "Dimensions (L × W × H)", value: "5,998 × 2,068 × 2,775 mm" },
+            { label: "Wheelbase", value: "3,750 mm" },
+            { label: "Color", value: "White" },
+        ],
+        amenities: transitAmenitiesEn,
+        galleryAlt: [
+            "White Ford Transit 18-seater, front view",
+            "Side view of the high-roof Ford Transit 18-seater",
+            "Rear of the Van Hoi VIP Ford Transit 18-seater",
+            "Sliding door and boarding step, looking into the cabin",
+            "Interior: aisle between rows of cream leather seats",
+        ],
     },
     "transit-16-cho": {
         name: "Ford Transit 16-seater",
         color: "Silver",
         use: "Groups of friends, business",
         specs: ["Spacious cabin, large luggage space", "Strong air-conditioning throughout", "Ideal for tour groups and pilgrimages"],
+        intro: [
+            "Our Ford Transit 16-seater is the all-new generation (launched in Vietnam in July 2024) in Premium trim, with a large grille, LED lights and a high roof. The cabin is roomy, the seats are comfortable and every seat has its own air-conditioning vent.",
+            "A great choice for groups of friends, large families, business teams or pilgrimages of 10 – 16 people. Plenty of luggage space for multi-day trips.",
+        ],
+        facts: [
+            { label: "Generation", value: "All-new Ford Transit (2024 onwards), Premium trim" },
+            { label: "Seats", value: "16 seats" },
+            { label: "Engine", value: "2.3L diesel, 6-speed manual" },
+            { label: "Dimensions (L × W × H)", value: "5,998 × 2,068 × 2,775 mm" },
+            { label: "Wheelbase", value: "3,750 mm" },
+            { label: "Color", value: "Silver" },
+        ],
+        amenities: transitAmenitiesEn,
     },
     "fortuner-7-cho": {
         name: "Toyota Fortuner 7-seater",
         color: "Silver",
         use: "Families, airport",
         specs: ["High clearance, smooth on mountain passes", "Leather seats, dual-zone air-conditioning", "Ideal for families and business trips"],
+        intro: [
+            "The Toyota Fortuner 7-seater is Toyota's famously durable high-clearance SUV. It rides smoothly on mountain passes and rough roads — perfect for Da Lat, Bao Loc and other highland routes.",
+            "Three rows seat up to 7 people, with leather seats and dual air-conditioning that keeps the rear rows cool. Ideal for families, airport transfers, business trips or small groups who want a private, flexible schedule.",
+        ],
+        facts: [
+            { label: "Generation", value: "First-generation Toyota Fortuner (facelift)" },
+            { label: "Seats", value: "7 seats (3 rows)" },
+            { label: "Body type", value: "High-clearance SUV" },
+            { label: "Dimensions (L × W × H)", value: "4,695 × 1,840 × 1,850 mm" },
+            { label: "Wheelbase", value: "2,750 mm" },
+            { label: "Color", value: "Silver" },
+        ],
+        amenities: [
+            "Dual air-conditioning, cool in the rear rows too",
+            "Leather seats and leather steering wheel",
+            "CD/DVD player, radio, 6 speakers",
+            "Power windows",
+            "60:40 folding second row",
+            "Airbags, ABS brakes",
+        ],
     },
 };
 
 /** Cùng thứ tự với `offerings` trong site.ts. */
-export const offeringsEn = ["New 7, 16 & 18-seat vehicles", "Airport transfers", "Sightseeing tours", "Wedding cars", "Hospital & clinic transfers"];
+export const offeringsEn = ["New 4 to 45-seat vehicles", "Airport transfers", "Sightseeing tours", "Wedding cars", "Hospital & clinic transfers"];
 
 /** Cùng thứ tự với `services` trong site.ts. */
 export const servicesEn = [

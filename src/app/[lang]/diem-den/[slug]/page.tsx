@@ -164,7 +164,7 @@ export default async function DestinationPage({ params }: Props) {
                     </ul>
                 </section>
 
-                <BookingCta destination={d.name} />
+                <BookingCta title={fmt(t.detail.ctaTitle, { name: d.name })} text={t.detail.ctaText} />
 
                 <nav aria-label={t.detail.others}>
                     <h2 className="mb-5 text-2xl font-bold text-neutral-900 dark:text-white">{t.detail.others}</h2>

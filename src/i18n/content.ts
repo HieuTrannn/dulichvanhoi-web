@@ -8,7 +8,10 @@ export function getContent(lang: Locale) {
     if (lang === "vi") return { site, cars, offerings, services, areas, destinations, reviews };
     return {
         site: { ...site, ...siteEn },
-        cars: cars.map((c) => ({ ...c, ...carsEn[c.slug] })),
+        cars: cars.map((c) => {
+            const { galleryAlt, ...t } = carsEn[c.slug];
+            return { ...c, ...t, gallery: c.gallery.map((g, i) => ({ ...g, alt: galleryAlt?.[i] ?? g.alt })) };
+        }),
         offerings: offerings.map((o, i) => ({ ...o, title: offeringsEn[i] })),
         services: services.map((s, i) => ({ ...s, ...servicesEn[i] })),
         areas: areasEn,

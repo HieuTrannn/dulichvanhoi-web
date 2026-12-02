@@ -7,7 +7,14 @@ import { fmt, localePath } from "./config.ts";
 import { getContent } from "./content.ts";
 
 test("bản tiếng Anh đủ xe, dịch vụ, điểm đến và số điểm tham quan", () => {
-    for (const c of cars) assert.ok(carsEn[c.slug], `thiếu bản dịch xe ${c.slug}`);
+    for (const c of cars) {
+        const t = carsEn[c.slug];
+        assert.ok(t, `thiếu bản dịch xe ${c.slug}`);
+        assert.equal(t.facts.length, c.facts.length, `lệch số dòng thông số xe ${c.slug}`);
+        assert.equal(t.amenities.length, c.amenities.length, `lệch số tiện ích xe ${c.slug}`);
+        assert.equal(t.intro.length, c.intro.length, `lệch số đoạn giới thiệu xe ${c.slug}`);
+        if (c.gallery.length) assert.equal(t.galleryAlt?.length, c.gallery.length, `thiếu mô tả ảnh tiếng Anh xe ${c.slug}`);
+    }
     assert.equal(offeringsEn.length, offerings.length);
     assert.equal(servicesEn.length, services.length);
     for (const d of destinations) {

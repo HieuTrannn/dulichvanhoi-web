@@ -4,7 +4,7 @@
 export const site = {
     name: "Dịch Vụ Xe Du Lịch Văn Hồi",
     shortName: "Xe Du Lịch Văn Hồi",
-    tagline: "Cho thuê xe du lịch hợp đồng 7 – 16 – 18 chỗ đời mới, tài xế kinh nghiệm, phục vụ 24/7",
+    tagline: "Cho thuê xe du lịch hợp đồng 4 – 7 – 16 – 18 – 29 – 45 chỗ đời mới, tài xế kinh nghiệm, phục vụ 24/7",
     description:
         "Cho thuê xe du lịch hợp đồng Fortuner 7 chỗ, Ford Transit 16 chỗ, 18 chỗ tại Đồng Nai, TP.HCM đi Vũng Tàu, Phan Thiết, Đà Lạt, Nha Trang và các tỉnh. Xe đời mới, tài xế kinh nghiệm, giá cạnh tranh, phục vụ 24/7.",
     // Đặt NEXT_PUBLIC_SITE_URL trên Vercel bằng tên miền thật (vd: https://xedulichvanhoi.vn)
@@ -17,7 +17,18 @@ export const site = {
     ],
     zalo: "https://zalo.me/0944601441",
     facebook: "https://www.facebook.com/tran.hoi.624703",
-    address: { locality: "Long Khánh", region: "Đồng Nai", country: "VN" }, // TODO: thêm số nhà/đường nếu muốn hiện trên Google
+    // Theo hồ sơ doanh nghiệp trên Google Maps.
+    address: { street: "F4/114B, ấp Nguyễn Huệ 2, QL20", locality: "Thống Nhất", region: "Đồng Nai", country: "VN" },
+    // Hồ sơ doanh nghiệp Google: link chia sẻ (mở app Maps trên điện thoại), link viết đánh giá, toạ độ ghim,
+    // và mã địa điểm (ftid) để bản đồ nhúng hiện thẻ tên doanh nghiệp thay vì chỉ một ghim trống.
+    googleMaps: {
+        name: "Du Lịch Văn Hồi 7 - 16 chỗ",
+        placeId: "0x3174fbc674c3685d:0x8a8b6241836883f9",
+        url: "https://maps.app.goo.gl/ax15PRsyzJsmN5s1A",
+        review: "https://g.page/r/CfmDaINBYouKEBM/review",
+        lat: 10.9932084,
+        lng: 107.1539811,
+    },
     heroImage: "/images/hero.webp",
     logo: "/images/logo-mark.webp",
 };
@@ -32,7 +43,16 @@ export type Car = {
     image: string;
     /** Vị trí cắt ảnh trong thẻ 4:3 (CSS object-position), mặc định giữa. */
     imagePosition?: string;
+    /** 3 dòng ngắn trên thẻ xe ở trang chủ. */
     specs: string[];
+    /** Trang chi tiết /xe/<slug>: các đoạn giới thiệu kiểu bài viết. */
+    intro: string[];
+    /** Bảng thông số cơ bản. */
+    facts: { label: string; value: string }[];
+    /** Tiện ích nguyên bản theo đời xe (nguồn: tin ra mắt / thông số hãng). Khăn giấy, nước uống thêm chung ở từ điển. */
+    amenities: string[];
+    /** Ảnh nội thất/ngoại thất: chép file vào public/images/xe/<slug>/ rồi khai báo ở đây (alt mô tả ảnh). */
+    gallery: { src: string; alt: string; width: number; height: number }[];
 };
 
 // Thứ tự hiển thị trong slider và ô chọn xe của form: 18 → 16 → 7 chỗ.
@@ -45,6 +65,37 @@ export const cars: Car[] = [
         use: "Đoàn đông, sự kiện",
         image: "/images/xe/transit-18-cho.webp",
         specs: ["Đời mới, ghế ngả thoải mái", "Cổng sạc USB, điều hòa trần", "Phù hợp công ty, đưa đón sự kiện"],
+        intro: [
+            "Ford Transit 18 chỗ thuộc thế hệ hoàn toàn mới, ra mắt tại Việt Nam từ tháng 7/2024, bản Premium+ — phiên bản cao cấp nhất của dòng Transit. Mui cao, khoang hành khách rộng, đứng thẳng người đi lại thoải mái.",
+            "Xe phù hợp đoàn công ty, đưa đón sự kiện, đám cưới, hành hương hay du lịch nhóm đông người. Động cơ dầu 2.3L mạnh mẽ, tiết kiệm nhiên liệu, đi đường dài như Đà Lạt, Nha Trang vẫn êm và bền bỉ.",
+        ],
+        facts: [
+            { label: "Đời xe", value: "Ford Transit thế hệ mới (từ 2024), bản Premium+" },
+            { label: "Số chỗ", value: "18 chỗ" },
+            { label: "Động cơ", value: "Dầu 2.3L, hộp số sàn 6 cấp" },
+            { label: "Kích thước (D × R × C)", value: "5.998 × 2.068 × 2.775 mm" },
+            { label: "Chiều dài cơ sở", value: "3.750 mm" },
+            { label: "Màu xe", value: "Trắng" },
+        ],
+        amenities: [
+            "Cửa trượt điện, lên xuống dễ dàng",
+            "Điều hòa có cửa gió riêng cho từng ghế",
+            "Cổng sạc USB cho hàng ghế sau",
+            "Màn hình giải trí 12,3 inch",
+            "Hộc đựng ly nước",
+            "Giá để hành lý phía trên",
+            "Hàng ghế cuối gập được, mở rộng chỗ để hành lý",
+            "Túi khí, dây an toàn 3 điểm",
+            "Kiểm soát hành trình thích ứng (ACC)",
+            "Túi sơ cứu",
+        ],
+        gallery: [
+            { src: "/images/xe/transit-18-cho/1-dau-xe.webp", alt: "Ford Transit 18 chỗ màu trắng nhìn từ phía trước", width: 870, height: 652 },
+            { src: "/images/xe/transit-18-cho/2-than-xe.webp", alt: "Thân xe Ford Transit 18 chỗ nhìn ngang, mui cao", width: 820, height: 560 },
+            { src: "/images/xe/transit-18-cho/3-duoi-xe.webp", alt: "Đuôi xe Ford Transit 18 chỗ VIP của Văn Hồi", width: 880, height: 800 },
+            { src: "/images/xe/transit-18-cho/4-cua-len-xuong.webp", alt: "Cửa trượt và bậc lên xuống, nhìn vào khoang ghế", width: 870, height: 1120 },
+            { src: "/images/xe/transit-18-cho/5-loi-di-hang-ghe.webp", alt: "Nội thất: lối đi giữa các hàng ghế bọc da màu kem", width: 870, height: 1161 },
+        ],
     },
     {
         slug: "transit-16-cho",
@@ -54,6 +105,31 @@ export const cars: Car[] = [
         use: "Nhóm bạn, công tác",
         image: "/images/xe/transit-16-cho.webp",
         specs: ["Khoang rộng, cốp chứa nhiều hành lý", "Điều hòa mát toàn xe", "Phù hợp đoàn du lịch, hành hương"],
+        intro: [
+            "Ford Transit 16 chỗ thuộc thế hệ hoàn toàn mới (ra mắt tại Việt Nam từ tháng 7/2024), bản Premium với lưới tản nhiệt lớn, đèn LED và mui cao. Khoang xe rộng rãi, ghế êm, cửa gió điều hòa riêng từng chỗ ngồi.",
+            "Lựa chọn lý tưởng cho nhóm bạn, gia đình đông người, đoàn công tác hoặc hành hương 10 – 16 người. Cốp và giá hành lý rộng, chở thoải mái vali cho chuyến đi nhiều ngày.",
+        ],
+        facts: [
+            { label: "Đời xe", value: "Ford Transit thế hệ mới (từ 2024), bản Premium" },
+            { label: "Số chỗ", value: "16 chỗ" },
+            { label: "Động cơ", value: "Dầu 2.3L, hộp số sàn 6 cấp" },
+            { label: "Kích thước (D × R × C)", value: "5.998 × 2.068 × 2.775 mm" },
+            { label: "Chiều dài cơ sở", value: "3.750 mm" },
+            { label: "Màu xe", value: "Bạc" },
+        ],
+        amenities: [
+            "Cửa trượt điện, lên xuống dễ dàng",
+            "Điều hòa có cửa gió riêng cho từng ghế",
+            "Cổng sạc USB cho hàng ghế sau",
+            "Màn hình giải trí 12,3 inch",
+            "Hộc đựng ly nước",
+            "Giá để hành lý phía trên",
+            "Hàng ghế cuối gập được, mở rộng chỗ để hành lý",
+            "Túi khí, dây an toàn 3 điểm",
+            "Kiểm soát hành trình thích ứng (ACC)",
+            "Túi sơ cứu",
+        ],
+        gallery: [],
     },
     {
         slug: "fortuner-7-cho",
@@ -65,12 +141,33 @@ export const cars: Car[] = [
         // Ảnh vuông: căn đáy để thấy đủ bánh xe.
         imagePosition: "50% 100%",
         specs: ["Gầm cao, đi đèo núi êm", "Ghế da, điều hòa 2 dàn lạnh", "Phù hợp gia đình, công tác"],
+        intro: [
+            "Toyota Fortuner 7 chỗ là mẫu SUV gầm cao nổi tiếng bền bỉ của Toyota. Xe đi êm trên cả đường đèo, đường xấu, rất phù hợp lên Đà Lạt, Bảo Lộc hay các tuyến miền núi.",
+            "Khoang xe 3 hàng ghế cho tối đa 7 người, ghế da, điều hòa 2 dàn lạnh mát đều cả hàng ghế sau. Thích hợp cho gia đình, đưa đón sân bay, công tác hoặc nhóm nhỏ muốn đi riêng, chủ động lịch trình.",
+        ],
+        facts: [
+            { label: "Đời xe", value: "Toyota Fortuner thế hệ đầu (bản nâng cấp)" },
+            { label: "Số chỗ", value: "7 chỗ (3 hàng ghế)" },
+            { label: "Kiểu xe", value: "SUV gầm cao" },
+            { label: "Kích thước (D × R × C)", value: "4.695 × 1.840 × 1.850 mm" },
+            { label: "Chiều dài cơ sở", value: "2.750 mm" },
+            { label: "Màu xe", value: "Bạc" },
+        ],
+        amenities: [
+            "Điều hòa 2 dàn lạnh, mát cả hàng ghế sau",
+            "Ghế bọc da, vô lăng bọc da",
+            "Đầu đĩa CD/DVD, radio, 6 loa",
+            "Cửa kính chỉnh điện",
+            "Hàng ghế 2 gập 60:40, linh hoạt chỗ để đồ",
+            "Túi khí, phanh ABS",
+        ],
+        gallery: [],
     },
 ];
 
 /** Các dịch vụ hiển thị trong menu "Dịch vụ" trên navbar. */
 export const offerings = [
-    { icon: "bus", title: "Xe 7 – 16 – 18 chỗ đời mới" },
+    { icon: "bus", title: "Xe 4 – 7 – 16 – 18 – 29 – 45 chỗ đời mới" },
     { icon: "plane", title: "Đưa đón sân bay" },
     { icon: "mountain", title: "Tham quan du lịch" },
     { icon: "rings", title: "Xe cưới hỏi" },

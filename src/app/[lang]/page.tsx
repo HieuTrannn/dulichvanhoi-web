@@ -6,6 +6,7 @@ import { BookingForm } from "@/components/site/booking-form";
 import { CarSlider } from "@/components/site/car-slider";
 import { QuickContact } from "@/components/site/contact";
 import { DestinationsGrid } from "@/components/site/destinations-grid";
+import { LocationMap } from "@/components/site/location-map";
 import { offeringIcons } from "@/components/site/offering-icons";
 import { ServiceMap } from "@/components/site/service-map";
 import { CarStrip } from "@/components/site/site-chrome";
@@ -61,10 +62,17 @@ export default async function HomePage() {
                         </h1>
                         <p className="mt-5 max-w-xl text-lg text-neutral-600 md:text-xl dark:text-neutral-300">{site.tagline}</p>
                         <ul aria-label={t.nav.ourServices} className="mt-6 grid gap-x-6 gap-y-3 sm:grid-cols-2">
-                            {offerings.map((o) => {
+                            {offerings.map((o, i) => {
                                 const Icon = offeringIcons[o.icon];
                                 return (
-                                    <li key={o.title} className="flex items-center gap-3 text-lg font-semibold text-neutral-800 dark:text-neutral-100">
+                                    <li
+                                        key={o.title}
+                                        // Dòng đầu (dải số chỗ) dài nên chiếm trọn 2 cột cho nằm một hàng.
+                                        className={cn(
+                                            "flex items-center gap-3 text-lg font-semibold text-neutral-800 dark:text-neutral-100",
+                                            i === 0 && "sm:col-span-2",
+                                        )}
+                                    >
                                         <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-600 text-white shadow-sm">
                                             <Icon className="size-5" aria-hidden="true" />
                                         </span>
@@ -122,7 +130,7 @@ export default async function HomePage() {
             <section id="xe" className="overflow-hidden py-12 md:py-24">
                 <div className="mx-auto max-w-7xl px-4 md:px-8">
                     <SectionTitle eyebrow={s.fleet.eyebrow} title={s.fleet.title} text={s.fleet.text} />
-                    <CarSlider cars={cars} t={t.slider} />
+                    <CarSlider cars={cars} t={t.slider} detailBase={href("/xe/")} />
                 </div>
             </section>
 
@@ -187,6 +195,9 @@ export default async function HomePage() {
                     <InfiniteMovingCards items={reviews} starsLabel={s.reviews.stars} />
                 </div>
             </section>
+
+            {/* Địa chỉ Google Maps + nút đánh giá */}
+            <LocationMap />
 
             {/* Form liên hệ */}
             <section id="dat-xe" className="bg-gradient-to-br from-brand-900 to-brand-950 py-12 md:py-24">
